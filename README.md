@@ -1,39 +1,36 @@
-# AI PDF Checker
+# AI PDF Checker & PDF Tools
 
-A Streamlit application that extracts text from PDF documents and estimates AI-writing signals for Indonesian and English text.
+A Streamlit application for checking AI-writing signals in documents and performing common PDF operations.
 
 ## Features
 
-- PDF upload and text extraction
-- Indonesian and English text analysis
-- Segment-level AI and human scores
-- Document-level average score
-- CSV report export
-- Local model inference after downloading the model
+### AI PDF Checker
 
-## Technology
+- Extracts text from PDF, DOCX, XLSX, XLS, PPTX, CSV, TXT, Markdown, HTML, RTF, JSON, Jupyter Notebook, and common source-code files.
+- Analyzes the extracted text in segments using the existing `AIDetector` class.
+- Displays document-level estimates and per-segment scores.
+- Exports the segment report to CSV.
 
-- Streamlit
-- pypdf
-- Hugging Face Transformers
-- Optimum ONNX Runtime
-- pandas
+Scanned PDFs and image-only documents are not OCR-processed. Excel extraction is limited to 5,000 rows and 100 columns per sheet.
 
-## Model
+### PDF Tools
 
-The application uses `saksara/ai-text-detector-onnx` from Hugging Face. Review the model card, training data, language coverage, label mapping, and license before relying on its output.
+- **Compress:** lossless optimization with pikepdf; optional stronger compression with Ghostscript.
+- **Merge:** combine multiple PDFs in upload order.
+- **Split:** create one PDF per page or split custom page ranges into a ZIP archive.
+- **Convert:** PDF to DOCX/PNG/TXT; Word, Excel and PowerPoint to PDF; Excel to CSV; CSV to Excel; and selected text formats to PDF/TXT.
 
-The detector's output is a model score, not a verified probability of AI authorship. It may misclassify human writing as AI-generated or AI-generated writing as human-written. Do not use the result as the sole basis for academic, employment, disciplinary, or other high-impact decisions.
+Some conversions require external software:
 
-## Requirements
+- LibreOffice is required for Office/HTML/RTF to PDF conversion.
+- Ghostscript is required for the stronger PDF compression presets.
+- `pdf2docx` is used for PDF to DOCX conversion. Its upstream project is no longer actively maintained, so treat this conversion as best-effort.
 
-Python 3.10 or newer is recommended.
+## Setup
 
-## Run locally
+Keep your existing `detector.py` file in the same folder as `app.py`. It must expose `AIDetector` and `DetectorError`, and `AIDetector.predict(text)` must return `ai_score` and `human_score` values.
 
 ```bash
-git clone https://github.com/Faruq871/ai-pdf-checker.git
-cd ai-content-checker
 python -m venv .venv
 ```
 
@@ -41,24 +38,18 @@ Activate the environment, then install dependencies:
 
 ```bash
 pip install -r requirements.txt
+```
+
+Run the app:
+
+```bash
 streamlit run app.py
 ```
 
-The model is downloaded from Hugging Face on first use. The first analysis may take longer and requires an internet connection. Model files are cached for subsequent runs.
+## Important limitations
 
-## PDF limitations
-
-This version extracts selectable text using `pypdf`. It does not perform OCR, so scanned PDFs or image-only pages will not produce usable text. A future version can add OCR support.
-
-## Project structure
-
-```text
-ai-pdf-checker/
-├── .streamlit/
-│   └── config.toml
-├── app.py
-├── detector.py
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
+- AI-detection scores are estimates, not proof of authorship or calibrated probabilities.
+- Scanned PDFs require OCR, which is not included.
+- PDF-to-DOCX conversion may not perfectly retain the original layout.
+- Lossless PDF optimization may not reduce a file that is already optimized. Ghostscript can reduce embedded images, but may reduce image quality.
+- Markdown-to-PDF currently renders the Markdown source as plain text rather than applying GitHub Markdown styling.
