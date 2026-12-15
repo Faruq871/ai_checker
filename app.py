@@ -48,12 +48,9 @@ from pdf_engine import (
     update_pdf_metadata,
 )
 
-
-# -----------------------------------------------------------------------------
 # Streamlit configuration and navigation
-# -----------------------------------------------------------------------------
 
-st.set_page_config(page_title="PDF Toolkit", page_icon="📄", layout="wide")
+st.set_page_config(page_title="PDF Toolkit", layout="wide")
 st.markdown(
     """
     <style>
@@ -93,9 +90,7 @@ with st.sidebar:
     st.caption("When run locally, files are processed on your computer. A hosted deployment processes files on its server.")
 
 
-# -----------------------------------------------------------------------------
 # Shared upload, batch, and download helpers
-# -----------------------------------------------------------------------------
 
 PDF_TYPES = ["pdf"]
 IMAGE_TYPES = ["png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp"]
@@ -272,10 +267,7 @@ def load_detector():
     return AIDetector()
 
 
-# -----------------------------------------------------------------------------
 # Organize PDF
-# -----------------------------------------------------------------------------
-
 if tool == "Merge PDF":
     st.header("Merge PDF")
     st.write("Combine two or more PDFs in upload order. The result is one PDF document.")
@@ -346,10 +338,7 @@ elif tool == "Rotate PDF":
     run_batch(files, "rotate_result", "Rotate PDF(s)", rotate_one, "_rotated.pdf")
 
 
-# -----------------------------------------------------------------------------
 # Optimize PDF
-# -----------------------------------------------------------------------------
-
 elif tool == "Compress PDF":
     st.header("Compress PDF")
     st.write("Compress one or many PDFs. Lossless optimization preserves image quality; Ghostscript presets may reduce it.")
@@ -395,10 +384,7 @@ elif tool == "PDF Information":
         st.download_button("Download information report (CSV)", csv_data, "pdf_information.csv", "text/csv", use_container_width=True)
 
 
-# -----------------------------------------------------------------------------
 # Convert documents
-# -----------------------------------------------------------------------------
-
 elif tool == "PDF to Word":
     st.header("PDF to Word")
     st.write("Convert one or many PDFs to editable DOCX files. Complex layouts and scanned pages may not convert perfectly.")
@@ -502,10 +488,7 @@ elif tool == "Documents to Text":
     run_batch(files, "documents_text_result", "Extract text from all files", text_extract_one, " .txt".strip(), "text/plain")
 
 
-# -----------------------------------------------------------------------------
 # Edit PDF
-# -----------------------------------------------------------------------------
-
 elif tool == "Add Watermark":
     st.header("Add Watermark")
     files = upload_many("Choose PDF file(s)", PDF_TYPES, "watermark_files")
@@ -576,10 +559,7 @@ elif tool == "Extract Images":
     run_batch(files, "extract_images_result", "Extract images from PDF(s)", lambda name, data: extract_pdf_images_zip(data, safe_stem(name)), "_images.zip", "application/zip", archive_name="extracted_pdf_images.zip")
 
 
-# -----------------------------------------------------------------------------
 # Security
-# -----------------------------------------------------------------------------
-
 elif tool == "Protect PDF":
     st.header("Protect PDF")
     files = upload_many("Choose PDF file(s)", PDF_TYPES, "protect_files")
@@ -620,11 +600,7 @@ elif tool == "Unlock PDF":
     password = st.text_input("Current password", type="password", key="unlock_password")
     run_batch(files, "unlock_result", "Unlock PDF(s)", lambda name, data: unlock_pdf(data, password), "_unlocked.pdf")
 
-
-# -----------------------------------------------------------------------------
 # OCR
-# -----------------------------------------------------------------------------
-
 elif tool == "OCR PDF to Text":
     st.header("OCR PDF to Text")
     st.write("Recognize text from scanned PDF pages. Tesseract and the selected language data must be installed on the machine running this app.")
@@ -635,9 +611,7 @@ elif tool == "OCR PDF to Text":
     st.caption("This exports recognized text as TXT. It does not yet create a searchable PDF with an OCR text layer.")
 
 
-# -----------------------------------------------------------------------------
 # AI Content Checker - restores broad format support and multi-file processing
-# -----------------------------------------------------------------------------
 
 elif tool == "AI Content Checker":
     st.header("AI Content Checker")
